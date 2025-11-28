@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Tören Chess Academy – Sarp Tören 56 Günlük Kamp</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg-main: #050509;
+  --bg-card: #101018;
+  --gold: #C6A667;
+  --gold-soft: #d8c27b;
+  --accent: #4fd1c5;
+  --danger: #ff6b6b;
+  --text-main: #f5f5f7;
+  --text-muted: #9ea3b0;
+}
+
+/* GLOBAL */
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:0;
+  font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background: radial-gradient(circle at top, #181829 0, #050509 45%);
+  color:var(--text-main);
+}
+.app {
+  max-width:1100px;
+  margin:0 auto;
+  padding:16px 16px 40px;
+}
+
+/* HEADER */
+.app-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:16px 20px;
+  margin-bottom:18px;
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));
+  border:1px solid rgba(198,166,103,0.5);
+  box-shadow:0 0 22px rgba(0,0,0,0.7);
+  backdrop-filter:blur(14px);
+}
+.logo-block {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.logo-svg {
+  width:52px;height:52px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 10%,#ffffff,#d4c08a 35%,#51391f 80%);
+  box-shadow:0 0 18px rgba(198,166,103,0.8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.logo-svg svg { width:34px;height:34px;fill:#111217; }
+.logo-text-small {
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+}
+.logo-text-big { font-size:18px;font-weight:600; }
+.logo-text-sub { font-size:12px;color:var(--text-muted); }
+
+.header-right {
+  text-align:right;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+#todayDate { font-size:13px;color:var(--text-muted); }
+#counter { font-size:15px;font-weight:500;color:var(--gold-soft); }
+
+/* LAYOUT */
+.main-grid {
+  display:grid;
+  grid-template-columns:minmax(0,2.3fr) minmax(0,1.7fr);
+  gap:18px;
+}
+@media(max-width:900px){
+  .app-header{flex-direction:column;align-items:flex-start;}
+  .header-right{text-align:left;align-items:flex-start;}
+  .main-grid{grid-template-columns:1fr;}
+}
+
+/* CARDS */
+.card {
+  background:radial-gradient(circle at top,#202035 0,#101018 60%);
+  border-radius:18px;
+  padding:16px 18px;
+  border:1px solid rgba(255,255,255,0.04);
+  box-shadow:0 14px 40px rgba(0,0,0,0.7);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-40%;
+  background:conic-gradient(from 200deg,rgba(198,166,103,0.3),transparent 40%,transparent 70%,rgba(79,209,197,0.25));
+  opacity:0;
+  transition:opacity .4s;
+  pointer-events:none;
+}
+.card:hover::before{opacity:.8;}
+.card-title-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:8px;
+}
+.card-title{font-size:16px;font-weight:600;}
+.card-subtitle,.small-label{font-size:12px;color:var(--text-muted);}
+
+/* GÜN / PROGRAM */
+#dayTitle{
+  font-size:17px;
+  font-weight:600;
+  margin:4px 0;
+  color:var(--gold-soft);
+}
+#program ul{
+  margin:0;
+  padding-left:18px;
+  font-size:14px;
+  line-height:1.6;
+}
+.opening{color:#61dafb;font-weight:500;}
+.tactic{color:var(--danger);font-weight:500;}
+.match{color:#4fd1c5;font-weight:500;}
+
+/* NAV BUTTONS */
+.nav{
+  margin-top:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.btn{
+  padding:7px 12px;
+  font-size:13px;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  background:radial-gradient(circle at top left,#f6e7c1,#C6A667);
+  color:#1a150b;
+  font-weight:600;
+  box-shadow:0 5px 14px rgba(0,0,0,0.8);
+  transition:transform .12s,box-shadow .12s,filter .15s;
+}
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(0,0,0,0.9);
+  filter:brightness(1.05);
+}
+.btn-ghost{
+  background:none;
+  border:1px solid rgba(198,166,103,0.4);
+  color:var(--gold-soft);
+  box-shadow:none;
+}
+
+/* WEEK PROGRESS */
+#weekProgressBox{margin-top:10px;}
+#weekLabel{font-size:12px;color:var(--text-muted);margin-bottom:3px;}
+#weekBar{
+  width:100%;height:8px;border-radius:999px;
+  background:#181826;overflow:hidden;
+}
+#weekFill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--gold-soft),#4fd1c5);
+  box-shadow:0 0 12px rgba(198,166,103,0.9);
+}
+
+/* TIMER & NOTES */
+#timerBox{
+  margin-top:10px;
+  background:#101018;
+  border-radius:14px;
+  padding:10px 12px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+#timerDisplay{
+  font-family:ui-monospace,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:26px;
+  text-align:center;
+  margin-bottom:6px;
+}
+.timer-btn{
+  padding:6px 10px;
+  font-size:12px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  background:#181828;
+  color:var(--text-main);
+  margin:3px 3px 0 0;
+}
+#notes{margin-top:10px;}
+#notes textarea{
+  width:100%;
+  height:80px;
+  background:#080810;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.12);
+  padding:8px;
+  color:var(--text-main);
+  font-size:13px;
+}
+
+/* İSTATİSTİK SAYFASI */
+#statsPage{margin-top:18px;display:none;}
+.stats-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1.8fr);
+  gap:16px;
+}
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:1fr;}
+}
+.stats-title{font-size:17px;font-weight:600;margin-bottom:4px;}
+
+.statbox{
+  background:var(--bg-card);
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.05);
+  margin-bottom:8px;
+}
+.stat-label{font-size:13px;color:var(--text-muted);}
+.stat-value{font-size:18px;font-weight:600;margin-top:2px;}
+.stat-bar{
+  width:100%;height:8px;border-radius:999px;
+  background:#191927;overflow:hidden;margin-top:5px;
+}
+.stat-fill{
+  width:0%;height:100%;
+  background:linear-gradient(90deg,#4fd1c5,#C6A667);
+}
+
+/* ROZETLER */
+#badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.badge-pill{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.badge-bronze{
+  background:linear-gradient(135deg,#6b4630,#c58b58);
+  color:#f8e9dd;
+}
+.badge-silver{
+  background:linear-gradient(135deg,#7a7f88,#d1d5db);
+  color:#111827;
+}
+.badge-gold{
+  background:linear-gradient(135deg,#C6A667,#fef3c7);
+  color:#1f2937;
+}
+.badge-diamond{
+  background:radial-gradient(circle at 10% 0,#e0f2fe,#38bdf8,#0f172a);
+  color:#e0f2fe;
+}
+.badge-puzzle{
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#f9f5ff;
+}
+.badge-opening{
+  background:linear-gradient(135deg,#22c55e,#bbf7d0);
+  color:#052e16;
+}
+
+/* CHARTS */
+#weeklyChart,#last10Chart{
+  background:#05050c;
+  border-radius:14px;
+  padding:6px;
+}
+
+/* LICHESS BOX */
+#lichessBox{margin-top:8px;font-size:13px;}
+#lichessStatus,#lichessProfile,#last10Summary{margin-top:4px;}
+
+/* COMPLETED DAY */
+.completed{opacity:.45;filter:grayscale(.4);}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="app-header">
+  <div class="logo-block">
+    <div class="logo-svg">
+      <svg viewBox="0 0 64 64">
+        <path d="M42 8H26L16 20v10l8 6-6 8 6 12h22V40L42 28l6-6V12c0-2.2-1.8-4-4-4z"></path>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text-small">TÖREN CHESS ACADEMY</div>
+      <div class="logo-text-big">Sarp Tören – 56 Günlük Hazırlık Kampı</div>
+      <div class="logo-text-sub">Chessable açılış + Lichess maç + bulmaca tam program</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="todayDate"></div>
+    <div id="counter"></div>
+  </div>
+</header>
+
+<!-- ANA SAYFA -->
+<div id="mainPage">
+  <div class="main-grid">
+    <!-- Program Card -->
+    <div class="card">
+      <div class="card-title-row">
+        <div>
+          <div class="card-title">Günlük Satranç Planı</div>
+          <div id="dayTitle"></div>
+        </div>
+        <div class="card-subtitle">Açılışlar · Lichess bulmaca · 10+5 maçlar</div>
+      </div>
+      <div id="program"></div>
+
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="prevDay()">◀ Önceki Gün</button>
+        <button class="btn btn-ghost" onclick="nextDay()">Sonraki Gün ▶</button>
+        <button class="btn" id="completeBtn" onclick="completeDay()">Bugünü Tamamladım</button>
+        <button class="btn btn-ghost" onclick="showStats()">📊 İstatistikler</button>
+      </div>
+
+      <div id="weekProgressBox">
+        <div id="weekLabel"></div>
+        <div id="weekBar"><div id="weekFill"></div></div>
+      </div>
+    </div>
+
+    <!-- Timer & Notes -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">Tempo & Notlar</div>
+        <div class="card-subtitle">Pomodoro ile odaklı çalışma</div>
+      </div>
+
+      <div id="timerBox">
+        <div id="timerDisplay">00:00</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="timer-btn" onclick="startTimer(15)">15 dk Açılış</button>
+          <button class="timer-btn" onclick="startTimer(5)">5 dk Ara</button>
+          <button class="timer-btn" onclick="startTimer(40)">40 dk Bulmaca</button>
+        </div>
+        <div style="margin-top:4px;">
+          <button class="timer-btn" onclick="stopTimer()">Durdur</button>
+          <button class="timer-btn" onclick="resetTimer()">Sıfırla</button>
+        </div>
+      </div>
+
+      <div id="notes">
+        <div class="small-label">Günlük not</div>
+        <textarea placeholder="Bugün Chessable açılışlar, Lichess bulmaca ve 10+5 maçlarda neler yaptın?"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- İSTATİSTİK SAYFASI -->
+<div id="statsPage">
+  <div class="card">
+    <div class="card-title-row">
+      <div>
+        <div class="card-title">Performans İstatistikleri</div>
+        <div class="card-subtitle">Lichess & Chessable çalışma özeti</div>
+      </div>
+      <button class="btn btn-ghost" onclick="goBack()">⬅ Ana Sayfa</button>
+    </div>
+
+    <div class="stats-grid">
+      <!-- SOL TARAF: SAYACLAR + PROFİL -->
+      <div>
+        <div class="statbox">
+          <div class="stat-label">Bugünkü Lichess 10+5 maç sayısı</div>
+          <div class="stat-value" id="matchCount">0</div>
+          <div class="stat-bar"><div id="matchFill" class="stat-fill"></div></div>
+        </div>
+        <div class="statbox">
+          <div class="stat-label">Bugünkü Lichess bulmaca sayısı</div>
+          <div class="stat-value" id="tacticCount">0</div>
+          <div class="stat-bar"><div id="tacticFill" class="stat-fill"></div></div>
+        </div>
+        <div class="statbox">
+          <div class="stat-label">Bugünkü Chessable açılış tekrar sayısı</div>
+          <div class="stat-value" id="openingCount">0</div>
+          <div class="stat-bar"><div id="openingFill" class="stat-fill"></div></div>
+        </div>
+
+        <div style="margin:6px 0;">
+          <button class="btn" style="font-size:12px;" onclick="addMatch()">+1 Maç</button>
+          <button class="btn" style="font-size:12px;" onclick="addTactic()">+10 Bulmaca</button>
+          <button class="btn" style="font-size:12px;" onclick="addOpening()">+1 Açılış</button>
+        </div>
+
+        <div class="statbox">
+          <div class="stat-label">Lichess Profil – Berserk_acc</div>
+          <div id="lichessProfile">
+            Blitz: ? · Klasik: ? · Puzzle: ?<br>
+            Kazanç yüzdesi: ?<br>
+            Son maç: ?
+          </div>
+        </div>
+
+        <div class="statbox">
+          <div class="stat-label">Kazanılan rozetler</div>
+          <div id="badges"></div>
+        </div>
+
+        <div class="statbox" id="lichessBox">
+          <div class="stat-label">Lichess canlı bilgi</div>
+          <div id="lichessStatus">Henüz çekilmedi.</div>
+          <div id="last10Summary"></div>
+          <button class="btn" style="margin-top:6px;font-size:12px;" onclick="fetchLichess()">Lichess'ten güncelle</button>
+        </div>
+
+        <div style="text-align:right;margin-top:6px;">
+          <button class="btn btn-ghost" style="font-size:12px;" onclick="resetStats()">İstatistikleri Sıfırla</button>
+        </div>
+      </div>
+
+      <!-- SAĞ TARAF: GRAFİKLER -->
+      <div>
+        <div class="stats-title">📈 Son 7 Gün Grafiği</div>
+        <canvas id="weeklyChart"></canvas>
+
+        <div class="stats-title" style="margin-top:10px;">📊 Son 10 Klasik Maç Sonuçları</div>
+        <canvas id="last10Chart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ---------- PROGRAM (56 GÜN) ----------
+const week1 = [
+`17:30–17:45 <span class='opening'>Chessable Petrov açılışı</span>
+17:45–17:50 Ara
+17:50–18:05 <span class='opening'>Chessable Türk Gambiti açılışı</span>
+18:05–18:10 Ara
+18:10–18:50 <span class='tactic'>Lichess bulmaca 40 dk (ara hamle, çifte saldırı, saptırma)</span>
+18:50–19:00 Ara
+19:00–19:30 <span class='match'>Lichess 10+5 maç</span>
+19:30–20:00 Dinlenme
+20:00–21:30 Satranç grup dersi (Chessable açılış tekrarı + Lichess maç analizi + oyun sonu)`,
+
+`17:30–17:45 <span class='opening'>Chessable Dört At açılışı</span>
+17:45–17:50 Ara
+17:50–18:05 <span class='opening'>Chessable İspanyol açılışı</span>
+18:05–18:10 Ara
+18:10–18:25 <span class='opening'>Chessable İskoç açılışı</span>
+18:25–18:30 Ara
+18:30–19:10 <span class='tactic'>Lichess bulmaca 40 dk (feda kombinasyonları, mat ağı)</span>
+19:10–19:20 Ara
+19:20–21:00 <span class='match'>Lichess 10+5 maçlar</span>`,
+
+`17:30–17:45 <span class='opening'>Chessable Pirc açılışı</span>
+17:45–17:50 Ara
+17:50–18:05 <span class='opening'>Chessable Alekhine açılışı</span>
+18:05–18:10 Ara
+18:10–18:25 <span class='opening'>Chessable Fransız açılışı</span>
+18:25–18:30 Ara
+18:30–19:10 <span class='tactic'>Lichess bulmaca 40 dk (şah güvenliği, mat taktikleri)</span>
+19:10–19:20 Ara
+19:20–21:00 <span class='match'>Lichess 10+5 maçlar</span>`,
+
+`17:30–17:45 <span class='opening'>Chessable İskandinav açılışı</span>
+17:45–17:50 Ara
+17:50–18:05 <span class='opening'>Chessable Caro-Kann açılışı</span>
+18:05–18:10 Ara
+18:10–18:25 <span class='opening'>Chessable Sicilya (Kapalı) açılışı</span>
+18:25–18:30 Ara
+18:30–19:10 <span class='tactic'>Lichess bulmaca 40 dk (savunmasız taş, saptırma)</span>
+19:10–19:20 Ara
+19:20–21:00 <span class='match'>Lichess 10+5 maçlar</span>`,
+
+`17:30–17:45 <span class='opening'>Chessable Smith–Morra'ya karşı hazırlık</span>
+17:45–17:50 Ara
+17:50–18:05 <span class='opening'>Chessable Alapin'e karşı hazırlık</span>
+18:05–18:10 Ara
+18:10–18:25 <span class='opening'>Chessable Dragon'a karşı hazırlık</span>
+18:25–18:30 Ara
+19:00–19:50 İngilizce dersi
+20:00–20:40 <span class='tactic'>Lichess bulmaca 40 dk (2 normal + 1 zor seri)</span>
+20:40–20:50 Ara
+20:50–22:00 <span class='match'>Lichess 10+5 maçlar</span>`,
+
+`10:30–10:45 <span class='opening'>Chessable Nimzo-Hint açılışı</span>
+10:45–10:50 Ara
+11:00–12:15 Matematik özel ders
+12:15–12:30 <span class='opening'>Chessable Queen’s Indian açılışı</span>
+12:30–12:35 Ara
+12:35–12:50 <span class='opening'>Chessable İngiliz'e karşı e5</span>
+12:50–12:55 Ara
+15:00–15:15 <span class='opening'>Chessable London'a karşı hazırlık</span>
+15:15–15:20 Ara
+15:20–15:35 <span class='opening'>Chessable Trompowsky hazırlığı</span>
+15:35–15:40 Ara
+15:40–15:55 <span class='opening'>Chessable Reti hazırlığı</span>
+15:55–16:00 Ara
+16:00–16:40 <span class='tactic'>Lichess bulmaca 40 dk (karma zor temalar)</span>
+20:00–21:30 Satranç grup dersi
+21:30–23:00 <span class='match'>Lichess 10+5 maçlar</span>`,
+
+`10:30–10:45 <span class='opening'>Chessable Petrov açılışı</span>
+10:45–10:50 Ara
+10:50–11:05 <span class='opening'>Chessable Türk Gambiti açılışı</span>
+11:05–11:10 Ara
+11:10–11:25 <span class='opening'>Chessable Dört At açılışı</span>
+11:25–11:30 Ara
+14:00–15:00 Özel satranç dersi
+15:00–15:15 <span class='opening'>Chessable İspanyol açılışı</span>
+15:15–15:20 Ara
+15:20–15:35 <span class='opening'>Chessable İskoç açılışı</span>
+15:35–15:40 Ara
+15:40–15:55 <span class='opening'>Chessable Pirc açılışı</span>
+15:55–16:00 Ara
+16:00–16:40 <span class='tactic'>Lichess bulmaca 40 dk (oyun sonu + taktik)</span>
+16:40–18:20 <span class='match'>Lichess 10+5 maçlar</span>`
+];
+
+let program = [];
+for (let i=0;i<49;i++) program.push(week1[i%7]);
+for (let i=0;i<7;i++){
+  program.push(
+`11:00–12:00 Özel satranç dersi (turnuva hazırlık)
+14:00–14:15 Chessable açılış 1 tekrar
+14:20–14:35 Chessable açılış 2 tekrar
+14:40–14:55 Chessable açılış 3 tekrar
+15:00–15:40 <span class='tactic'>Lichess zor bulmaca 40 dk</span>
+16:00–18:00 <span class='match'>Lichess 10+5 maçlar (turnuva simülasyonu)</span>`
+  );
+}
+
+let day = 1;
+const totalDays = 56;
+
+function updatePage(){
+  document.getElementById("counter").innerText =
+    "Turnuvaya kalan gün: " + (totalDays - day);
+  document.getElementById("dayTitle").innerText =
+    "Gün " + day + " · Kamp Programı";
+
+  const lines = program[day-1].split("\n")
+    .map(l => "<li>"+l.trim()+"</li>").join("");
+  document.getElementById("program").innerHTML = "<ul>"+lines+"</ul>";
+
+  updateWeekProgress();
+}
+
+function prevDay(){ if(day>1){ day--; updatePage(); } }
+function nextDay(){ if(day<totalDays){ day++; updatePage(); } }
+function completeDay(){
+  document.getElementById("program").classList.toggle("completed");
+}
+
+function updateWeekProgress(){
+  const weekNumber = Math.ceil(day/7);
+  const dayInWeek = (day-1)%7 + 1;
+  const percent = (dayInWeek/7)*100;
+  document.getElementById("weekFill").style.width = percent+"%";
+  document.getElementById("weekLabel").innerText =
+    "Hafta " + weekNumber + " – %" + Math.round(percent) + " tamamlandı";
+}
+
+// ---------- POMODORO ----------
+let timer=null;
+let timeLeft=0;
+function startTimer(min){
+  stopTimer();
+  timeLeft = min*60;
+  tick();
+  timer = setInterval(tick,1000);
+}
+function tick(){
+  if(timeLeft<=0){
+    stopTimer();
+    alert("Süre bitti!");
+    return;
+  }
+  timeLeft--;
+  const m = String(Math.floor(timeLeft/60)).padStart(2,"0");
+  const s = String(timeLeft%60).padStart(2,"0");
+  document.getElementById("timerDisplay").innerText = m+":"+s;
+}
+function stopTimer(){ clearInterval(timer); }
+function resetTimer(){
+  stopTimer();
+  timeLeft=0;
+  document.getElementById("timerDisplay").innerText="00:00";
+}
+
+// ---------- İSTATİSTİKLER / ROZETLER / GRAFİK ----------
+let matches=0, tactics=0, openings=0;
+let weeklyMatches=[0,0,0,0,0,0,0];
+let weeklyTactics=[0,0,0,0,0,0,0];
+let weeklyOpenings=[0,0,0,0,0,0,0];
+let chartWeekly=null;
+let chartLast10=null;
+
+function updateStats(){
+  document.getElementById("matchCount").innerText = matches;
+  document.getElementById("tacticCount").innerText = tactics;
+  document.getElementById("openingCount").innerText = openings;
+
+  document.getElementById("matchFill").style.width = Math.min(matches*10,100)+"%";
+  document.getElementById("tacticFill").style.width = Math.min(tactics/2,100)+"%";
+  document.getElementById("openingFill").style.width = Math.min(openings*10,100)+"%";
+
+  updateWeeklyArrays();
+  checkBadges();
+  drawWeeklyChart();
+}
+
+function dayIndexInWeek(){ return (day-1)%7; }
+
+function updateWeeklyArrays(){
+  const idx = dayIndexInWeek();
+  weeklyMatches[idx] = matches;
+  weeklyTactics[idx] = tactics;
+  weeklyOpenings[idx] = openings;
+}
+
+function drawWeeklyChart(){
+  const ctx = document.getElementById("weeklyChart");
+  if(!ctx) return;
+  if(chartWeekly) chartWeekly.destroy();
+  chartWeekly = new Chart(ctx,{
+    type:"bar",
+    data:{
+      labels:["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],
+      datasets:[
+        {label:"Maç",data:weeklyMatches,backgroundColor:"#4fd1c5"},
+        {label:"Bulmaca",data:weeklyTactics,backgroundColor:"#ff6b6b"},
+        {label:"Açılış",data:weeklyOpenings,backgroundColor:"#C6A667"}
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:"#e5e7eb"}}},
+      scales:{
+        x:{ticks:{color:"#9ca3af"},grid:{display:false}},
+        y:{ticks:{color:"#9ca3af"},grid:{color:"rgba(75,85,99,0.4)"},beginAtZero:true}
+      }
+    }
+  });
+}
+
+function checkBadges(){
+  const out=[];
+  if(matches>=30) out.push(`<span class="badge-pill badge-bronze">🥉 Bronz Savaşçı</span>`);
+  if(matches>=60) out.push(`<span class="badge-pill badge-silver">🥈 Gümüş Usta</span>`);
+  if(matches>=100)out.push(`<span class="badge-pill badge-gold">🥇 Altın Şampiyon</span>`);
+  if(matches>=200)out.push(`<span class="badge-pill badge-diamond">💎 Elmas Efsane</span>`);
+  if(tactics>=300)out.push(`<span class="badge-pill badge-puzzle">🧠 Bulmaca Ustası</span>`);
+  if(openings>=100)out.push(`<span class="badge-pill badge-opening">📘 Açılış Ustası</span>`);
+
+  document.getElementById("badges").innerHTML =
+    out.length ? out.join("") : `<span style="font-size:12px;color:#9ca3af;">Henüz rozet yok, devam!</span>`;
+}
+
+function addMatch(){ matches++; updateStats(); }
+function addTactic(){ tactics+=10; updateStats(); }
+function addOpening(){ openings++; updateStats(); }
+
+function resetStats(){
+  matches=0;tactics=0;openings=0;
+  weeklyMatches=[0,0,0,0,0,0,0];
+  weeklyTactics=[0,0,0,0,0,0,0];
+  weeklyOpenings=[0,0,0,0,0,0,0];
+  document.getElementById("lichessProfile").innerHTML =
+    "Blitz: ? · Klasik: ? · Puzzle: ?<br>Kazanç yüzdesi: ?<br>Son maç: ?";
+  document.getElementById("lichessStatus").innerText="Henüz çekilmedi.";
+  document.getElementById("last10Summary").innerText="";
+  updateStats();
+  drawLast10Chart([],[],[]);
+}
+
+// ---------- LICHESS API (PROXY İLE) ----------
+async function fetchLichess(){
+  const statusBox = document.getElementById("lichessStatus");
+  statusBox.innerText = "Lichess verileri çekiliyor...";
+
+  const proxy = "https://api.allorigins.win/raw?url=";
+  const userUrl = encodeURIComponent("https://lichess.org/api/user/Berserk_acc");
+  const gamesUrl = encodeURIComponent("https://lichess.org/api/games/user/Berserk_acc?max=10&perfType=classical");
+
+  try{
+    const [userRes,gamesRes] = await Promise.all([
+      fetch(proxy+userUrl),
+      fetch(proxy+gamesUrl,{headers:{"Accept":"application/x-ndjson"}})
+    ]);
+
+    const userText = await userRes.text();
+    const user = JSON.parse(userText);
+
+    const gamesText = await gamesRes.text();
+    const lines = gamesText.trim() ? gamesText.trim().split("\n").map(l=>JSON.parse(l)) : [];
+
+    // Profil: rating & winrate
+    const blitz = user.perfs?.blitz?.rating ?? "?";
+    const classical = user.perfs?.classical?.rating ?? "?";
+    const puzzle = user.perfs?.puzzle?.rating ?? "?";
+
+    const wins = user.count?.win ?? 0;
+    const losses = user.count?.loss ?? 0;
+    const draws = user.count?.draw ?? 0;
+    const total = wins+losses+draws;
+    const winrate = total>0 ? ((wins/total)*100).toFixed(1) : "?";
+
+    // Son maç bilgisi
+    let lastGameText = "Yok";
+    if(lines.length>0){
+      const g0 = lines[0];
+      const url = "https://lichess.org/"+g0.id;
+      lastGameText = `<a href="${url}" target="_blank">Son oyunu aç</a>`;
+    }
+
+    document.getElementById("lichessProfile").innerHTML =
+      `Blitz: <b>${blitz}</b> · Klasik: <b>${classical}</b> · Puzzle: <b>${puzzle}</b><br>`+
+      `Toplam: <b>${wins}W / ${draws}D / ${losses}L</b> · Kazanç yüzdesi: <b>${winrate}%</b><br>`+
+      `Son maç: ${lastGameText}`;
+
+    // Son 10 maç analizi
+    let w=0,l=0,d=0;
+    const labels=[];
+    const data=[];
+    const colors=[];
+    const username="berserk_acc";
+
+    // sondan başa doğru (eski → yeni) çizelim
+    for(let i=lines.length-1;i>=0;i--){
+      const g = lines[i];
+      const whiteName = g.players?.white?.user?.name || g.players?.white?.userId || "";
+      const blackName = g.players?.black?.user?.name || g.players?.black?.userId || "";
+      const meColor = whiteName.toLowerCase()===username ? "white" :
+                      blackName.toLowerCase()===username ? "black" : null;
+      const winner = g.winner || null;
+      let val=0, col="#fbbf24", resStr="Berabere";
+      if(winner===null){
+        d++;
+      }else if(meColor && winner===meColor){
+        w++; val=1; col="#22c55e"; resStr="Kazanç";
+      }else if(meColor){
+        l++; val=-1; col="#ef4444"; resStr="Kayıp";
+      }
+      labels.push("Oyun "+(lines.length-i));
+      data.push(val);
+      colors.push(col);
+    }
+
+    const last10Total = w+l+d;
+    const last10Winrate = last10Total>0 ? ((w/last10Total)*100).toFixed(1) : "?";
+
+    document.getElementById("last10Summary").innerHTML =
+      `Son 10 klasik maç: <b>${w}W / ${d}D / ${l}L</b> (Kazanç: <b>${last10Winrate}%</b>)`;
+
+    drawLast10Chart(labels,data,colors);
+
+    statusBox.innerText = "Lichess verileri güncellendi.";
+
+  }catch(e){
+    console.error(e);
+    statusBox.innerText = "Lichess verisi alınamadı (proxy veya ağ hatası).";
+  }
+}
+
+function drawLast10Chart(labels,data,colors){
+  const ctx = document.getElementById("last10Chart");
+  if(!ctx) return;
+  if(chartLast10) chartLast10.destroy();
+  if(!labels.length){
+    chartLast10 = new Chart(ctx,{
+      type:"bar",
+      data:{labels:["Yok"],datasets:[{data:[0],backgroundColor:["#4b5563"]}]},
+      options:{scales:{y:{beginAtZero:true,display:false}}}
+    });
+    return;
+  }
+  chartLast10 = new Chart(ctx,{
+    type:"bar",
+    data:{labels,datasets:[{data,backgroundColor:colors}]},
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{
+          suggestedMin:-1,
+          suggestedMax:1,
+          ticks:{
+            callback:v=>v===1?"Win":v===0?"Draw":v===-1?"Loss":"",
+            color:"#9ca3af"
+          },
+          grid:{color:"rgba(75,85,99,0.4)"}
+        },
+        x:{ticks:{color:"#9ca3af"},grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ---------- SAYFA GEÇİŞLERİ ----------
+function showStats(){
+  document.getElementById("mainPage").style.display="none";
+  document.getElementById("statsPage").style.display="block";
+  updateStats();
+}
+function goBack(){
+  document.getElementById("statsPage").style.display="none";
+  document.getElementById("mainPage").style.display="block";
+}
+
+// ---------- TARİH ----------
+function updateToday(){
+  const d = new Date();
+  const days=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const months=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const txt = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  document.getElementById("todayDate").innerText = "Bugün: " + txt;
+}
+
+// INIT
+updatePage();
+updateToday();
+updateStats();
+drawLast10Chart([],[],[]);
+</script>
+</body>
+</html>
